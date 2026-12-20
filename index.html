@@ -141,7 +141,7 @@ textarea#lLine{font-family:"Gowun Batang",serif;font-size:18px}
 #showIn.spin{animation:pop .35s ease}
 #exList .card{cursor:zoom-in}
 /* 시 탭: 줄을 맞춘 같은 크기 카드 */
-#exList{columns:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:18px 16px;align-items:start}
+#exList{columns:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:0 16px;grid-auto-rows:1px;grid-auto-flow:row dense;align-items:start}
 #exList .card{margin:0}
 #exList .card h3{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #exList .poem{min-height:calc(1.85em * 8)}
@@ -365,6 +365,7 @@ function hl(text, q) {
   return out + esc(s.slice(i));
 }
 function renderExamples() {
+  requestAnimationFrame(layoutEx); // 다 그린 뒤 카드 자리를 맞춰요
   $('nEx').textContent = examples.length;
   const el = $('exList'), q = $('exQ').value, sq = squash(q);
   $('exClear').hidden = !q;
@@ -388,6 +389,16 @@ function renderExamples() {
     </div></div></article>`; }).join('');
 }
 const openPoems = new Set();
+/* 펼친 카드가 있어도 빈칸이 생기지 않게: 카드 높이만큼 칸을 차지하게 하고, 아래 카드가 빈 곳을 채워요 */
+const EX_GAP = 18;
+function layoutEx() {
+  $('exList').querySelectorAll(':scope > *').forEach(el => {
+    el.style.gridRowEnd = `span ${Math.max(1, Math.ceil(el.getBoundingClientRect().height + EX_GAP))}`;
+  });
+}
+const exRO = new ResizeObserver(() => requestAnimationFrame(layoutEx));
+exRO.observe($('exList'));
+document.fonts?.ready.then(layoutEx);
 let exShown = []; // 지금 화면에 보이는 시 순서 (검색 결과 포함)
 $('exQ').addEventListener('input', renderExamples);
 $('exClear').addEventListener('click', () => { $('exQ').value = ''; renderExamples(); $('exQ').focus(); });
