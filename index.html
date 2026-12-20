@@ -233,7 +233,7 @@ textarea#lLine{font-family:"Gowun Batang",serif;font-size:18px}
     <label class="fld"><span>시인 이름</span><input type="text" id="ePoet" maxlength="40" autocomplete="off"></label>
     <label class="fld"><span>시</span><textarea id="eBody" class="poemIn" maxlength="8000"></textarea></label>
     <p class="err" id="exErr" role="alert"></p>
-    <div class="row"><button type="button" data-close>취소</button><button type="submit" class="main">올리기</button></div>
+    <div class="row"><button type="button" data-close>취소</button><button type="submit" class="main" id="exSubmit">올리기</button></div>
   </form>
 </dialog>
 
@@ -248,7 +248,7 @@ textarea#lLine{font-family:"Gowun Batang",serif;font-size:18px}
     <label class="fld"><span>시 제목</span><input type="text" id="lTitle" maxlength="80" autocomplete="off"></label>
     <label class="fld"><span id="poetLbl">시인 이름</span><input type="text" id="lPoet" maxlength="40" autocomplete="off"></label>
     <label class="fld"><span>나를 닮은 한 구절</span><textarea id="lLine" maxlength="500"></textarea></label>
-    <label class="fld"><span>이 구절을 고른 이유 (쓰지 않아도 돼요)</span><textarea id="lReason" maxlength="1000"></textarea></label>
+    <label class="fld"><span>이 구절을 고른 이유</span><textarea id="lReason" maxlength="1000"></textarea></label>
     <p class="err" id="lErr" role="alert"></p>
     <div class="row"><button type="button" data-close>취소</button><button type="submit" class="main" id="lSubmit">올리기</button></div>
   </form>
@@ -301,7 +301,8 @@ let db = null, auth = null, uid = null, member = false, unlocked = false;
 let examples = [], lines = [], comments = [], todayDoc = null, todayPoem = null, exLoaded = false, lLoaded = false;
 let filter = 'all', unsubs = [];
 const openCm = new Set();
-const canDel = item => unlocked || (!!uid && item.uid === uid);
+const isMine = item => !!uid && item.uid === uid; // 같은 기기에서 올린 내 글
+const canDel = item => unlocked || isMine(item);
 
 /* ---------- 페이지 ---------- */
 const PAGES = { '#examples': ['exView', 'navEx', '시를 읽고 나를 닮은 구절을 찾아보세요. "이 시에서 구절 고르기"를 누르면 바로 올릴 수 있어요.'],
@@ -349,22 +350,36 @@ function renderExamples() {
     ${long && !sq ? `<button type="button" class="more" data-act="more" aria-expanded="${open}">${open ? '접기 ▲' : '전체 보기 ▼'}</button>` : ''}
     <div class="foot"><span>${day(e.at)}</span><div class="acts">
       <button type="button" class="main" data-act="use">이 시에서 구절 고르기</button>
+      ${isMine(e) ? '<button type="button" data-act="edit">수정</button>' : ''}
       ${canDel(e) ? '<button type="button" class="danger" data-act="del">삭제</button>' : ''}
     </div></div></article>`; }).join('');
 }
 const openPoems = new Set();
 $('exQ').addEventListener('input', renderExamples);
 $('exClear').addEventListener('click', () => { $('exQ').value = ''; renderExamples(); $('exQ').focus(); });
-$('openEx').addEventListener('click', () => { $('exErr').textContent = ''; $('exDlg').showModal(); $('eTitle').focus(); });
+/* 시 올리기 / 고치기 창 (editEx에 고치는 시의 ID) */
+let editEx = null;
+function openExForm(ex) {
+  editEx = ex ? ex.id : null;
+  $('exForm').reset(); $('exErr').textContent = '';
+  if (ex) { $('eTitle').value = ex.title; $('ePoet').value = ex.poet; $('eBody').value = ex.body; }
+  $('exTitle').textContent = ex ? '시 고치기' : '시 올리기';
+  $('exSubmit').textContent = ex ? '고친 내용 저장' : '올리기';
+  $('exDlg').showModal(); $('eTitle').focus();
+}
+$('openEx').addEventListener('click', () => openExForm());
 $('exForm').addEventListener('submit', async e => {
   e.preventDefault();
-  const d = { title: $('eTitle').value.trim(), poet: $('ePoet').value.trim(), body: $('eBody').value.replace(/\s+$/, ''), at: Date.now(), uid };
+  const d = { title: $('eTitle').value.trim(), poet: $('ePoet').value.trim(), body: $('eBody').value.replace(/\s+$/, '') };
   const miss = !d.title ? '시 제목' : !d.poet ? '시인 이름' : !d.body.trim() ? '시' : '';
   if (miss) { $('exErr').textContent = `${miss}을(를) 입력해 주세요.`; return; }
   if (!uid) { $('exErr').textContent = NOT_READY; return; }
-  const btn = e.target.querySelector('[type=submit]'); btn.disabled = true;
-  try { await F.addDoc(F.collection(db, 'examples'), d); e.target.reset(); $('exDlg').close(); }
-  catch (err) { console.error(err); $('exErr').textContent = '올리지 못했어요. 잠시 후 다시 시도해 주세요.'; }
+  const btn = $('exSubmit'); btn.disabled = true;
+  try {
+    if (editEx) await F.updateDoc(F.doc(db, 'examples', editEx), { ...d, editedAt: Date.now() });
+    else await F.addDoc(F.collection(db, 'examples'), { ...d, at: Date.now(), uid });
+    e.target.reset(); editEx = null; $('exDlg').close();
+  } catch (err) { console.error(err); $('exErr').textContent = editEx ? '고치지 못했어요. 잠시 후 다시 시도해 주세요.' : '올리지 못했어요. 잠시 후 다시 시도해 주세요.'; }
   btn.disabled = false;
 });
 $('exList').addEventListener('click', async e => {
@@ -374,7 +389,8 @@ $('exList').addEventListener('click', async e => {
     openPoems.has(ex.id) ? openPoems.delete(ex.id) : openPoems.add(ex.id);
     renderExamples();
     document.querySelector(`#exList .card[data-id="${CSS.escape(ex.id)}"] .more`)?.focus();
-  } else if (b.dataset.act === 'use') { location.hash = '#lines'; openLineForm({ kind: 'pick', title: ex.title, poet: ex.poet }); }
+  } else if (b.dataset.act === 'edit') { if (isMine(ex)) openExForm(ex); }
+  else if (b.dataset.act === 'use') { location.hash = '#lines'; openLineForm({ kind: 'pick', title: ex.title, poet: ex.poet }); }
   else if (b.dataset.act === 'del') {
     if (!confirmTwice(b)) return;
     b.disabled = true;
@@ -397,6 +413,7 @@ function lineCard(p) {
   <div class="foot"><span>${day(p.at)}</span><div class="acts">
     <button type="button" class="like" data-act="like" aria-pressed="${liked}" aria-label="공감 ${likes}개">${liked ? '♥' : '♡'} 공감 ${likes}</button>
     <button type="button" data-act="cm" aria-expanded="${openCm.has(p.id)}" aria-label="댓글 ${cs.length}개">댓글${cs.length ? ` <span class="cnt">${cs.length}</span>` : ''}</button>
+    ${isMine(p) ? '<button type="button" data-act="edit">수정</button>' : ''}
     ${canDel(p) ? '<button type="button" class="danger" data-act="del">삭제</button>' : ''}
   </div></div>
   <div class="cmts"${openCm.has(p.id) ? '' : ' hidden'}>
@@ -442,7 +459,8 @@ $('lineList').addEventListener('click', async e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
   const card = b.closest('.card'), id = card.dataset.id, p = lines.find(x => x.id === id); if (!p) return;
   const act = b.dataset.act;
-  if (act === 'cm') {
+  if (act === 'edit') { if (isMine(p)) openLineForm(p, true); }
+  else if (act === 'cm') {
     const box = card.querySelector('.cmts'), on = box.hidden;
     box.hidden = !on; b.setAttribute('aria-expanded', on);
     on ? openCm.add(id) : openCm.delete(id);
@@ -489,28 +507,37 @@ function syncLineForm() {
   $('poetLbl').textContent = own ? '시인 이름 (나의 이름이나 닉네임)' : '시인 이름';
   $('lErr').textContent = '';
 }
-function openLineForm(pre) {
-  if (pre) {
+// pre: 미리 채울 값, edit: true면 그 구절(pre)을 고쳐요
+let editLine = null;
+function openLineForm(pre, edit = false) {
+  const wasEdit = !!editLine;
+  editLine = edit ? pre.id : null;
+  if (pre || wasEdit) {
     $('lForm').reset();
-    (pre.kind === 'own' ? $('kOwn') : $('kPick')).checked = true;
-    $('lTitle').value = pre.title || ''; $('lPoet').value = pre.poet || '';
+    (pre?.kind === 'own' ? $('kOwn') : $('kPick')).checked = true;
+    $('lTitle').value = pre?.title || ''; $('lPoet').value = pre?.poet || '';
+    if (edit) { $('lLine').value = pre.line || ''; $('lReason').value = pre.reason || ''; }
   }
+  $('lTitleH').textContent = edit ? '구절 고치기' : '나를 닮은 구절 올리기';
+  $('lSubmit').textContent = edit ? '고친 내용 저장' : '올리기';
   syncLineForm(); $('lDlg').showModal();
-  (pre?.title ? $('lLine') : $('lTitle')).focus();
+  (pre?.title && !edit ? $('lLine') : $('lTitle')).focus();
 }
 $('lForm').addEventListener('change', syncLineForm);
 $('openLine').addEventListener('click', () => openLineForm());
 $('lForm').addEventListener('submit', async e => {
   e.preventDefault();
-  const d = { kind: $('kOwn').checked ? 'own' : 'pick', title: $('lTitle').value.trim(), poet: $('lPoet').value.trim(),
-    line: $('lLine').value.trim(), at: Date.now(), uid, likedBy: [] };
-  const reason = $('lReason').value.trim(); if (reason) d.reason = reason;
+  const d = { kind: $('kOwn').checked ? 'own' : 'pick', title: $('lTitle').value.trim(), poet: $('lPoet').value.trim(), line: $('lLine').value.trim() };
+  const reason = $('lReason').value.trim();
   const miss = !d.title ? '시 제목' : !d.poet ? '시인 이름' : !d.line ? '한 구절' : '';
   if (miss) { $('lErr').textContent = `${miss}을(를) 입력해 주세요.`; return; }
   if (!uid) { $('lErr').textContent = NOT_READY; return; }
   $('lSubmit').disabled = true;
-  try { await F.addDoc(F.collection(db, 'lines'), d); $('lForm').reset(); syncLineForm(); $('lDlg').close(); }
-  catch (err) { console.error(err); $('lErr').textContent = '올리지 못했어요. 잠시 후 다시 시도해 주세요.'; }
+  try {
+    if (editLine) await F.updateDoc(F.doc(db, 'lines', editLine), { ...d, reason: reason || F.deleteField(), editedAt: Date.now() });
+    else await F.addDoc(F.collection(db, 'lines'), { ...d, ...(reason ? { reason } : {}), at: Date.now(), uid, likedBy: [] });
+    $('lForm').reset(); editLine = null; syncLineForm(); $('lDlg').close();
+  } catch (err) { console.error(err); $('lErr').textContent = editLine ? '고치지 못했어요. 잠시 후 다시 시도해 주세요.' : '올리지 못했어요. 잠시 후 다시 시도해 주세요.'; }
   $('lSubmit').disabled = false;
 });
 document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => b.closest('dialog').close()));
