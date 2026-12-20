@@ -65,8 +65,6 @@ mark{background:var(--acc);color:var(--accInk);border-radius:3px;padding:0 1px}
 .acts .like{color:var(--heart)}
 .acts .like[aria-pressed=true]{background:var(--heartBg);color:var(--heart);border-color:var(--heart);font-weight:700}
 .cnt{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:var(--stu);color:var(--card);font-size:12px;font-weight:700}
-.empty svg{display:block;margin:0 auto 14px;width:120px;height:auto}
-.empty b{display:block;font:700 20px/1.4 "Gowun Batang",serif;color:var(--ink);margin-bottom:4px}
 .cmts{border-top:1px dashed var(--line);margin-top:12px;padding-top:10px}
 .cmts ul{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:6px}
 .cmts li{display:flex;gap:8px;align-items:baseline;font-size:15px}
@@ -267,7 +265,18 @@ textarea#lLine{font-family:"Gowun Batang",serif;font-size:18px}
   </form>
 </dialog>
 
-<script src="firebase-config.js"></script>
+<script>
+// ▼ Firebase 설정값 (Firebase 콘솔 > 프로젝트 설정 > 내 앱에서 가져온 값)
+// 웹 앱 식별용이라 공개되어도 괜찮아요. 데이터 보호는 Firestore 보안 규칙이 맡아요.
+window.firebaseConfig = {
+  apiKey: "AIzaSyC2DGhnCwwIiZAK6bNZQOEZX5VpXT8gNmw",
+  authDomain: "poem-a9411.firebaseapp.com",
+  projectId: "poem-a9411",
+  storageBucket: "poem-a9411.firebasestorage.app",
+  messagingSenderId: "114471074354",
+  appId: "1:114471074354:web:6621949b61350099075a2b"
+};
+</script>
 <script type="module">
 // ▼ 반 코드와 삭제 비밀번호 (1회성 활동용으로 앱에 고정)
 const CLASS_CODE = '1221';
@@ -293,10 +302,6 @@ let examples = [], lines = [], comments = [], todayDoc = null, todayPoem = null,
 let filter = 'all', unsubs = [];
 const openCm = new Set();
 const canDel = item => unlocked || (!!uid && item.uid === uid);
-
-// 빈 화면: 원고지 한 장과 연필
-const EMPTY_ART = `<svg viewBox="0 0 120 90" aria-hidden="true"><rect x="14" y="8" width="72" height="74" rx="4" fill="var(--card)" stroke="var(--line)" stroke-width="2"/><g stroke="var(--rule)" stroke-width="2"><path d="M24 26h52M24 38h52M24 50h52M24 62h36"/></g><path d="M26 24c6-6 12 4 18-2" stroke="var(--acc)" stroke-width="3" fill="none" stroke-linecap="round"/><g transform="rotate(-38 92 50)"><rect x="66" y="45" width="44" height="10" rx="2" fill="var(--acc)"/><path d="M66 45l-9 5 9 5z" fill="var(--ink)"/><rect x="106" y="45" width="6" height="10" rx="1" fill="var(--heart)"/></g></svg>`;
-const emptyHTML = (title, body) => `<div class="empty">${EMPTY_ART}<b>${title}</b>${body}</div>`;
 
 /* ---------- 페이지 ---------- */
 const PAGES = { '#examples': ['exView', 'navEx', '시를 읽고 나를 닮은 구절을 찾아보세요. "이 시에서 구절 고르기"를 누르면 바로 올릴 수 있어요.'],
@@ -331,7 +336,7 @@ function renderExamples() {
   const el = $('exList'), q = $('exQ').value, sq = squash(q);
   $('exClear').hidden = !q;
   if (!exLoaded) { $('exCount').textContent = ''; return el.innerHTML = '<p class="empty">시를 불러오는 중…</p>'; }
-  if (!examples.length) { $('exCount').textContent = ''; return el.innerHTML = emptyHTML('첫 번째 시를 기다리고 있어요', '좋아하는 시 한 편을 "+ 시 올리기"로 올려 주세요.<br>친구들이 그 시에서 자신을 닮은 구절을 찾을 거예요.'); }
+  if (!examples.length) { $('exCount').textContent = ''; return el.innerHTML = '<p class="empty">아직 올라온 시가 없어요. "+ 시 올리기"로 올려 주세요.</p>'; }
   const list = sq ? examples.filter(e => squash(e.title).includes(sq) || squash(e.poet).includes(sq) || squash(e.body).includes(sq)) : examples;
   $('exCount').textContent = sq ? `${list.length}편 찾음 (전체 ${examples.length}편)` : `전체 ${examples.length}편`;
   if (!list.length) return el.innerHTML = `<p class="empty">"${esc(q.trim())}"(이)가 들어간 시가 없어요. 다른 낱말로 찾아보세요.</p>`;
@@ -409,9 +414,7 @@ function renderLines() {
   const el = $('lineList');
   if (!lLoaded) return el.innerHTML = '<p class="empty">구절을 불러오는 중…</p>';
   const list = visible();
-  if (!list.length) return el.innerHTML = lines.length
-    ? emptyHTML(filter === 'own' ? '아직 학생 작품이 없어요' : '아직 고른 시의 구절이 없어요', '다른 보기를 누르거나, 직접 첫 구절을 올려 보세요.')
-    : emptyHTML('빈 종이가 첫 구절을 기다려요', '"이 구절, 꼭 나 같아" 싶은 한 줄이 있나요?<br>"+ 나를 닮은 구절 올리기"로 가장 먼저 붙여 보세요.');
+  if (!list.length) return el.innerHTML = `<p class="empty">${lines.length ? '이 보기에 해당하는 구절이 아직 없어요.' : '아직 올라온 구절이 없어요. 첫 번째 구절을 올려 보세요!'}</p>`;
   // 입력 중이던 댓글과 커서를 지켜요
   const drafts = {}; let focus = null;
   el.querySelectorAll('.cform').forEach(f => drafts[f.dataset.id] = { nick: f.elements.nick.value, text: f.elements.text.value });
@@ -679,7 +682,7 @@ route(); setDrawMode('poem');
 if (location.protocol === 'file:') {
   setStatus('파일을 직접 열면 저장이 되지 않아요. 배포한 주소(https://프로젝트ID.web.app)로 열어 주세요.');
 } else if (!CFG?.apiKey || String(CFG.apiKey).startsWith('여기에')) {
-  setStatus('아직 서버에 연결되지 않았어요: firebase-config.js 파일에 Firebase 설정값을 넣어 주세요.');
+  setStatus('아직 서버에 연결되지 않았어요: index.html 안의 firebaseConfig에 Firebase 설정값을 넣어 주세요.');
 } else {
   setStatus('서버에 연결하는 중…');
   try {
@@ -696,7 +699,7 @@ if (location.protocol === 'file:') {
     });
   } catch (err) {
     console.error(err);
-    setStatus('Firebase에 연결하지 못했어요: 인터넷 연결과 firebase-config.js 값을 확인해 주세요.');
+    setStatus('Firebase에 연결하지 못했어요: 인터넷 연결과 Firebase 설정값을 확인해 주세요.');
   }
 }
 </script>
