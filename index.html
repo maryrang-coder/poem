@@ -74,7 +74,8 @@ mark{background:var(--acc);color:var(--accInk);border-radius:3px;padding:0 1px}
 .cmts .none{color:var(--mute);font-size:14px}
 .cform{display:flex;flex-wrap:wrap;gap:6px}
 .cform input{flex:1 1 140px;min-height:40px;padding:6px 10px}
-.cform input[name=nick]{flex:0 1 110px}
+.cform input[name=text]{flex:1 1 100%;order:-1}
+.cform input[name=nick]{flex:1 1 110px}
 .cform button{min-height:40px;padding:0 14px}
 .empty{column-span:all;text-align:center;padding:60px 16px;color:var(--mute)}
 .note{font-size:13px;color:var(--mute);margin:0}
@@ -420,7 +421,7 @@ function lineCard(p) {
     <ul>${cs.length ? cs.map(c => `<li><span class="t"><b>${esc(c.nick)}</b>${esc(c.text)}</span>${canDel(c) ? `<button type="button" class="danger" data-act="cdel" data-cid="${esc(c.id)}">삭제</button>` : ''}</li>`).join('') : '<li class="none">첫 댓글을 남겨 보세요.</li>'}</ul>
     <form class="cform" data-id="${esc(p.id)}" novalidate>
       <input type="text" name="nick" maxlength="20" placeholder="닉네임(선택)" value="${esc(ls.get('commentNick'))}" aria-label="댓글 닉네임">
-      <input type="text" name="text" maxlength="300" placeholder="따뜻한 한마디를 남겨요" aria-label="댓글 내용">
+      <input type="text" name="text" maxlength="300" placeholder="따뜻한 한마디" aria-label="댓글 내용">
       <button type="submit" class="main">등록</button>
     </form>
   </div></article>`;
