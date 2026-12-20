@@ -119,8 +119,8 @@ textarea#lLine{font-family:"Gowun Batang",serif;font-size:18px}
 .pick.shuffling{border-style:dashed}
 .pick.shuffling > *{opacity:.55;filter:blur(.4px)}
 .pick .date.mix{color:var(--stu);font-weight:700}
-#showIn h3{font:700 clamp(28px,3.6vw,48px)/1.2 "Gowun Batang",serif;margin:0 0 8px}
-#showIn .poem{font-size:clamp(18px,1.9vw,26px);line-height:1.6;margin-top:16px}
+#showIn h3{font:700 clamp(26px,3vw,40px)/1.2 "Gowun Batang",serif;margin:0 0 6px}
+#showIn .poem{font-size:clamp(17px,1.6vw,22px);line-height:1.5;margin-top:14px}
 @keyframes pop{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .stats{display:flex;gap:16px;flex-wrap:wrap}
 .stats b{font:700 30px/1 "Gowun Batang",serif;display:block}
@@ -140,6 +140,13 @@ textarea#lLine{font-family:"Gowun Batang",serif;font-size:18px}
 .navbtn:disabled{opacity:.25;cursor:default}
 #showIn.spin{animation:pop .35s ease}
 #exList .card{cursor:zoom-in}
+/* 시 탭: 줄을 맞춘 같은 크기 카드 */
+#exList{columns:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:18px 16px;align-items:start}
+#exList .card{margin:0}
+#exList .card h3{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#exList .poem{min-height:calc(1.85em * 8)}
+#exList .more-sp{display:block;height:40px}
+#exList .empty{grid-column:1/-1}
 /* 구절 고르기 창: 옆에 시 전문 */
 #lDlg.withSrc{width:min(1040px,calc(100% - 24px))}
 .lwrap{display:grid}
@@ -373,7 +380,7 @@ function renderExamples() {
     const open = sq || openPoems.has(e.id);
     return `<article class="card" data-id="${esc(e.id)}" tabindex="0" title="눌러서 크게 보기">
     <h3>${hl(e.title, q)}</h3><p class="who">${hl(e.poet, q)}</p><p class="poem${long && !open ? ' clamp' : ''}">${hl(e.body, q)}</p>
-    ${long && !sq ? `<button type="button" class="more" data-act="more" aria-expanded="${open}">${open ? '접기 ▲' : '전체 보기 ▼'}</button>` : ''}
+    ${long && !sq ? `<button type="button" class="more" data-act="more" aria-expanded="${open}">${open ? '접기 ▲' : '전체 보기 ▼'}</button>` : sq ? '' : '<span class="more-sp"></span>'}
     <div class="foot"><span>${day(e.at)}</span><div class="acts">
       <button type="button" class="main" data-act="use">이 시에서 구절 고르기</button>
       ${isMine(e) ? '<button type="button" data-act="edit">수정</button>' : ''}
