@@ -3,58 +3,86 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>나를 닮은 시</title>
-<meta name="claude:search" content="학생들이 자신을 잘 표현하는 시를 골라 올리거나 직접 쓴 시를 올리는 패들렛 같은 시 게시판입니다. 고른 시는 제목, 시인, 전문 또는 구절로 올리고, 직접 쓴 시는 제목과 닉네임으로 올리며 학생 작품 표시가 붙습니다. 별도 화면에서 올라온 시 중 오늘의 시를 뽑을 수 있고, 학생 작품 포함 여부를 고를 수 있습니다. 연노랑 바탕의 카드 보드 형태입니다.">
+<title>나를 닮은 시 한 구절</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#fff8d6,#221d0e);--band:light-dark(#ffeea0,#3a3014);--card:light-dark(#fffdf3,#2d2612);
 --ink:light-dark(#3a3220,#f6edcc);--mute:light-dark(#7a6d48,#bfb28a);--line:light-dark(#efdf95,#4d4220);
---acc:light-dark(#e0a400,#ffd54a);--accInk:light-dark(#3a2a00,#241c00);--stu:light-dark(#2f7d6a,#7fd6bf)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+--acc:light-dark(#e0a400,#ffd54a);--accInk:light-dark(#3a2a00,#241c00);--stu:light-dark(#2f7d6a,#7fd6bf);
+--why:light-dark(#fff3bd,#362d12);--danger:light-dark(#b3261e,#ff8a80)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Gowun Dodum",system-ui,sans-serif;overflow-x:clip;word-break:keep-all}
 header{background:var(--band);border-bottom:1px solid var(--line)}
 .wrap{max-width:1240px;margin:0 auto;padding:0 16px}
-.top{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding:20px 0 16px}
-h1{font:700 clamp(30px,5vw,46px)/1.05 "Gowun Batang",serif;margin:0;flex:1 1 260px}
-nav{display:flex;gap:6px;background:var(--bg);padding:4px;border-radius:999px;border:1px solid var(--line)}
-nav a{padding:10px 18px;border-radius:999px;color:var(--ink);text-decoration:none;min-height:44px;display:flex;align-items:center}
-nav a[aria-current=page]{background:var(--acc);color:var(--accInk)}
-.sub{margin:0;padding-bottom:18px;color:var(--mute)}
-button,.btn{font:inherit;min-height:44px;padding:0 20px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding:20px 0 12px}
+h1{font:700 clamp(28px,4.6vw,44px)/1.05 "Gowun Batang",serif;margin:0;flex:1 1 260px}
+nav{display:flex;flex-wrap:wrap;gap:4px;background:var(--bg);padding:4px;border-radius:999px;border:1px solid var(--line)}
+nav a{padding:8px 16px;border-radius:999px;color:var(--ink);text-decoration:none;min-height:44px;display:flex;align-items:center}
+nav a[aria-current=page]{background:var(--acc);color:var(--accInk);font-weight:700}
+.subrow{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;padding-bottom:14px}
+.sub{margin:0;color:var(--mute)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.badge{background:var(--danger);color:var(--card);border-radius:999px;padding:2px 10px;font-size:13px}
+button{font:inherit;min-height:44px;padding:0 20px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.sm{min-height:36px;padding:0 12px;font-size:14px}
 button.main{background:var(--acc);color:var(--accInk);border-color:var(--acc);font-weight:700}
+button.danger{color:var(--danger)}
+button:disabled{opacity:.55;cursor:default}
 button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--stu);outline-offset:2px}
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:18px 0}
+.bar p{margin:0;color:var(--mute);flex:1 1 280px}
 .filters{display:flex;flex-wrap:wrap;gap:6px}
 .filters button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-#board{columns:300px;column-gap:16px;padding-bottom:48px}
+.grid{columns:320px;column-gap:16px;padding-bottom:48px}
 .card{break-inside:avoid;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 20px 14px;margin:0 0 16px;box-shadow:0 2px 0 var(--line)}
 .card h3{font:700 21px/1.3 "Gowun Batang",serif;margin:0 0 4px}
-.who{color:var(--mute);font-size:14px;margin:0 0 12px}
-.poem{font:17px/1.85 "Gowun Batang",serif;white-space:pre-wrap;margin:0}
+.who{color:var(--mute);font-size:14px;margin:0}
+.poem{font:17px/1.85 "Gowun Batang",serif;white-space:pre-wrap;margin:12px 0 0}
+.verse{font:700 20px/1.7 "Gowun Batang",serif;white-space:pre-wrap;margin:0 0 10px;padding-left:14px;border-left:4px solid var(--acc)}
+.why{background:var(--why);border-radius:12px;padding:10px 14px;margin-top:14px}
+.why span{display:block;font-size:13px;color:var(--mute)}
+.why p{margin:2px 0 0;white-space:pre-wrap}
 .tag{display:inline-block;font-size:13px;padding:2px 10px;border-radius:999px;background:var(--stu);color:var(--card);margin-bottom:10px}
-.foot{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:13px;color:var(--mute)}
-.foot button{min-height:36px;padding:0 12px;font-size:13px}
+.foot{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;margin-top:14px;font-size:13px;color:var(--mute)}
+.acts{display:flex;flex-wrap:wrap;gap:6px}
+.acts button{min-height:36px;padding:0 12px;font-size:14px}
+.acts .like[aria-pressed=true]{background:var(--acc);color:var(--accInk);border-color:var(--acc)}
+.cmts{border-top:1px dashed var(--line);margin-top:12px;padding-top:10px}
+.cmts ul{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:6px}
+.cmts li{display:flex;gap:8px;align-items:baseline;font-size:15px}
+.cmts li .t{flex:1;overflow-wrap:anywhere}
+.cmts li b{margin-right:6px}
+.cmts li button{min-height:30px;padding:0 8px;font-size:12px;flex:none}
+.cmts .none{color:var(--mute);font-size:14px}
+.cform{display:flex;flex-wrap:wrap;gap:6px}
+.cform input{flex:1 1 140px;min-height:40px;padding:6px 10px}
+.cform input[name=nick]{flex:0 1 110px}
+.cform button{min-height:40px;padding:0 14px}
 .empty{column-span:all;text-align:center;padding:60px 16px;color:var(--mute)}
-.note{font-size:13px;color:var(--mute)}
+.note{font-size:13px;color:var(--mute);margin:0}
 dialog{border:0;border-radius:20px;padding:0;width:min(560px,calc(100% - 24px));background:var(--card);color:var(--ink)}
 dialog::backdrop{background:#0007}
-form{padding:24px;display:grid;gap:14px}
-form h2{margin:0;font:700 26px/1.2 "Gowun Batang",serif}
+.dlgbody{padding:24px;display:grid;gap:14px}
+.dlgbody h2{margin:0;font:700 26px/1.2 "Gowun Batang",serif}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .seg label{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border:1px solid var(--line);border-radius:12px;cursor:pointer;padding:6px 10px;text-align:center}
 .seg label:has(input:checked){background:var(--acc);color:var(--accInk);border-color:var(--acc);font-weight:700}
 .seg input{accent-color:var(--ink)}
 .fld{display:grid;gap:6px}
-.fld span{font-size:14px;color:var(--mute)}
-input[type=text],textarea{font:16px/1.6 inherit;font-family:inherit;width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
-textarea{min-height:200px;resize:vertical;font-family:"Gowun Batang",serif;font-size:17px}
+.fld>span{font-size:14px;color:var(--mute)}
+input[type=text],input[type=password],textarea{font-size:16px;line-height:1.6;font-family:inherit;width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+textarea{min-height:110px;resize:vertical}
+textarea.poemIn{min-height:220px;font-family:"Gowun Batang",serif;font-size:17px}
+textarea#lLine{font-family:"Gowun Batang",serif;font-size:18px}
 .row{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
-.err{color:#c0392b;font-size:14px;min-height:1em;margin:0}
+.err{color:var(--danger);font-size:14px;min-height:1em;margin:0}
 [hidden]{display:none!important}
-/* today */
+#gate{display:grid;place-items:center;padding:56px 0 80px}
+.gatebox{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:32px;width:min(420px,100%);display:grid;gap:14px;text-align:center}
+.gatebox h2{margin:0;font:700 28px/1.2 "Gowun Batang",serif}
+#code{text-align:center;font-size:26px;letter-spacing:.3em}
 #today{padding:28px 0 60px}
 .stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:24px;align-items:start}
 @media(max-width:760px){.stage{grid-template-columns:minmax(0,1fr)}}
@@ -62,218 +90,522 @@ textarea{min-height:200px;resize:vertical;font-family:"Gowun Batang",serif;font-
 .panel h2{margin:0;font:700 24px/1.2 "Gowun Batang",serif}
 .check{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}
 .check input{width:22px;height:22px;accent-color:var(--acc)}
-.pick{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:clamp(24px,5vw,56px);min-height:420px;display:flex;flex-direction:column;justify-content:center;text-align:center}
-.pick .date{color:var(--mute);font-size:15px;margin:0 0 6px}
-.pick h3{font:700 clamp(30px,4.6vw,46px)/1.15 "Gowun Batang",serif;margin:0 0 8px}
-.pick .poem{font-size:clamp(18px,2vw,21px);margin-top:20px}
+.pick{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:clamp(24px,5vw,56px);min-height:400px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+.pick .date{color:var(--mute);font-size:15px;margin:0 0 14px}
+.pick .verse,#showIn .verse{border:0;padding:0;font-size:clamp(24px,3.4vw,40px);line-height:1.6;margin:0 0 16px}
+.pick .who{font-size:16px}
+.pick .why{text-align:start;max-width:560px;width:100%}
+.pick h3{font:700 clamp(26px,3.4vw,40px)/1.2 "Gowun Batang",serif;margin:0 0 6px}
+.pick .poem{font-size:clamp(17px,1.8vw,20px);margin-top:18px}
 .pick.spin{animation:pop .5s ease}
+#showIn h3{font:700 clamp(34px,5vw,64px)/1.15 "Gowun Batang",serif;margin:0 0 10px}
+#showIn .poem{font-size:clamp(21px,2.6vw,34px);line-height:1.8;margin-top:20px}
 @keyframes pop{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-@media(prefers-reduced-motion:reduce){.pick.spin{animation:none}}
 .stats{display:flex;gap:16px;flex-wrap:wrap}
 .stats b{font:700 30px/1 "Gowun Batang",serif;display:block}
 .stats div{font-size:14px;color:var(--mute)}
+#show{position:fixed;inset:0;z-index:50;background:var(--bg);overflow:auto;display:flex;flex-direction:column}
+#show .ctl{display:flex;justify-content:flex-end;padding:12px 16px}
+#showIn{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:0 clamp(20px,7vw,120px) 40px}
+#showIn .date{color:var(--mute);font-size:clamp(15px,1.6vw,22px);margin:0 0 20px}
+#showIn .verse{font-size:clamp(30px,5vw,72px)}
+#showIn .who{font-size:clamp(17px,2vw,28px)}
+#showIn .why{text-align:start;max-width:900px;font-size:clamp(16px,1.7vw,24px)}
+#showIn .tag{font-size:clamp(13px,1.3vw,18px)}
+@media(prefers-reduced-motion:reduce){.pick.spin{animation:none}}
 </style>
 </head>
 <body>
 <header>
   <div class="wrap">
     <div class="top">
-      <h1>나를 닮은 시</h1>
-      <nav aria-label="화면">
-        <a href="#board-view" id="navBoard">시 게시판</a>
-        <a href="#today-poem" id="navToday">오늘의 시</a>
+      <h1>나를 닮은 시 한 구절</h1>
+      <nav aria-label="페이지" id="nav" hidden>
+        <a href="#examples" id="navEx">시</a>
+        <a href="#lines" id="navLines">구절 게시판</a>
+        <a href="#today" id="navToday">오늘의 구절</a>
       </nav>
     </div>
-    <p class="sub" id="subline">나를 잘 표현하는 시를 고르거나, 나를 담은 시를 직접 써서 올려 보세요.</p>
+    <div class="subrow">
+      <p class="sub" id="subline"></p>
+      <div class="tools" id="tools" hidden>
+        <span class="badge" id="delBadge" hidden>삭제 모드</span>
+        <button type="button" class="sm" id="delMode">삭제 모드</button>
+      </div>
+    </div>
+    <p class="err" id="status" role="status" hidden style="padding-bottom:12px"></p>
   </div>
 </header>
 
 <main class="wrap">
-  <section id="boardView">
+  <!-- 입장 -->
+  <section id="gate">
+    <form class="gatebox" id="gateForm" novalidate>
+      <h2>우리 반 들어가기</h2>
+      <p class="note">선생님이 알려 준 반 코드를 입력하세요.</p>
+      <label class="fld"><span>반 코드</span><input type="text" id="code" inputmode="numeric" maxlength="10" autocomplete="off"></label>
+      <button type="submit" class="main" id="join">입장하기</button>
+      <p class="err" id="gateErr" role="alert"></p>
+    </form>
+  </section>
+
+  <!-- 1. 시 -->
+  <section id="exView" hidden>
+    <div class="bar">
+      <p>마음에 드는 시를 읽고, 나를 닮은 구절을 찾아보세요. "이 시에서 구절 고르기"를 누르면 제목과 시인이 채워진 채로 올리기 창이 열려요.</p>
+      <button type="button" class="main" id="openEx">+ 시 올리기</button>
+    </div>
+    <div class="grid" id="exList"><p class="empty">시를 불러오는 중…</p></div>
+  </section>
+
+  <!-- 2. 구절 게시판 -->
+  <section id="linesView" hidden>
     <div class="bar">
       <div class="filters" role="group" aria-label="보기">
         <button type="button" data-f="all" aria-pressed="true">전체</button>
         <button type="button" data-f="pick" aria-pressed="false">고른 시</button>
         <button type="button" data-f="own" aria-pressed="false">학생 작품</button>
       </div>
-      <button type="button" class="main" id="openForm">+ 시 올리기</button>
+      <button type="button" class="main" id="openLine">+ 나를 닮은 구절 올리기</button>
     </div>
-    <div id="board"><p class="empty">시를 불러오는 중…</p></div>
+    <div class="grid" id="lineList"><p class="empty">구절을 불러오는 중…</p></div>
   </section>
 
+  <!-- 3. 오늘의 구절 -->
   <section id="today" hidden>
     <div class="stage">
       <div class="panel">
         <h2>오늘의 시 뽑기</h2>
+        <div class="stats"><div><b id="nEx">0</b>시 탭의 시</div></div>
+        <button type="button" class="main" id="drawPoem">오늘의 시 뽑기</button>
+        <button type="button" id="poemBig" disabled>전체 화면으로 보기</button>
+        <p class="note" id="poemNote">시 탭에 올라온 시 가운데 한 편을 뽑아요.</p>
+      </div>
+      <article class="pick" id="pickPoem"></article>
+      <div class="panel">
+        <h2>오늘의 구절 뽑기</h2>
         <div class="stats">
           <div><b id="nPick">0</b>고른 시</div>
           <div><b id="nOwn">0</b>학생 작품</div>
         </div>
         <label class="check"><input type="checkbox" id="incStu" checked> 학생 작품도 포함하기</label>
-        <button type="button" class="main" id="draw">오늘의 시 뽑기</button>
-        <p class="note" id="drawNote">뽑은 시는 저장되어 모두에게 똑같이 보여요. 다시 누르면 새로 뽑아요.</p>
+        <button type="button" class="main" id="draw">오늘의 구절 뽑기</button>
+        <button type="button" id="todayBig" disabled>전체 화면으로 보기</button>
+        <p class="note" id="drawNote">누구나 뽑을 수 있어요. 뽑은 구절은 모두에게 똑같이 보이고, 다시 누르면 새로 뽑아요.</p>
       </div>
-      <article class="pick" id="pick">
-        <p class="date">아직 오늘의 시를 뽑지 않았어요</p>
-        <h3>오늘은 어떤 시일까요?</h3>
-        <p class="who">왼쪽에서 버튼을 눌러 뽑아 보세요.</p>
-      </article>
+      <article class="pick" id="pick"></article>
     </div>
   </section>
 </main>
 
-<dialog id="dlg" aria-labelledby="fTitle">
-  <form id="form" novalidate>
-    <h2 id="fTitle">시 올리기</h2>
-    <div class="seg" role="radiogroup" aria-label="종류">
-      <label><input type="radio" name="kind" id="kPick" value="pick" checked> 시 고르기</label>
-      <label><input type="radio" name="kind" id="kOwn" value="own"> 내가 쓴 시</label>
-    </div>
-    <label class="fld"><span>시의 제목</span><input type="text" id="title" maxlength="80" autocomplete="off"></label>
-    <div id="pickFields" class="fld" style="gap:14px">
-      <label class="fld"><span>시인 이름</span><input type="text" id="poet" maxlength="40" autocomplete="off"></label>
-      <div class="fld"><span>올리는 범위</span>
-        <div class="seg" role="radiogroup" aria-label="올리는 범위">
-          <label><input type="radio" name="scope" id="sFull" value="full" checked> 전문</label>
-          <label><input type="radio" name="scope" id="sPart" value="part"> 마음에 드는 구절</label>
-        </div>
-      </div>
-    </div>
-    <label class="fld" id="nickFld" hidden><span>닉네임</span><input type="text" id="nick" maxlength="30" autocomplete="off"></label>
-    <label class="fld"><span id="bodyLbl">시 (전문)</span><textarea id="body" maxlength="5000"></textarea></label>
-    <p class="err" id="err" role="alert"></p>
-    <div class="row">
-      <button type="button" id="cancel">취소</button>
-      <button type="submit" class="main" id="submit">올리기</button>
-    </div>
+<div id="show" hidden role="dialog" aria-modal="true" aria-label="전체 화면 보기">
+  <div class="ctl"><button type="button" class="sm" id="closeShow">닫기 (Esc)</button></div>
+  <div id="showIn"></div>
+</div>
+
+<!-- 시 올리기 -->
+<dialog id="exDlg" aria-labelledby="exTitle">
+  <form id="exForm" class="dlgbody" novalidate>
+    <h2 id="exTitle">시 올리기</h2>
+    <label class="fld"><span>시 제목</span><input type="text" id="eTitle" maxlength="80" autocomplete="off"></label>
+    <label class="fld"><span>시인 이름</span><input type="text" id="ePoet" maxlength="40" autocomplete="off"></label>
+    <label class="fld"><span>시</span><textarea id="eBody" class="poemIn" maxlength="8000"></textarea></label>
+    <p class="err" id="exErr" role="alert"></p>
+    <div class="row"><button type="button" data-close>취소</button><button type="submit" class="main">올리기</button></div>
   </form>
 </dialog>
 
-<script>
-{
+<!-- 구절 올리기 -->
+<dialog id="lDlg" aria-labelledby="lTitleH">
+  <form id="lForm" class="dlgbody" novalidate>
+    <h2 id="lTitleH">나를 닮은 구절 올리기</h2>
+    <div class="seg" role="radiogroup" aria-label="어떤 시인가요">
+      <label><input type="radio" name="kind" id="kPick" value="pick" checked> 고른 시</label>
+      <label><input type="radio" name="kind" id="kOwn" value="own"> 내가 쓴 시</label>
+    </div>
+    <label class="fld"><span>시 제목</span><input type="text" id="lTitle" maxlength="80" autocomplete="off"></label>
+    <label class="fld"><span id="poetLbl">시인 이름</span><input type="text" id="lPoet" maxlength="40" autocomplete="off"></label>
+    <label class="fld"><span>나를 닮은 한 구절</span><textarea id="lLine" maxlength="500"></textarea></label>
+    <label class="fld"><span>이 구절을 고른 이유 (쓰지 않아도 돼요)</span><textarea id="lReason" maxlength="1000"></textarea></label>
+    <p class="err" id="lErr" role="alert"></p>
+    <div class="row"><button type="button" data-close>취소</button><button type="submit" class="main" id="lSubmit">올리기</button></div>
+  </form>
+</dialog>
+
+<!-- 삭제 모드 -->
+<dialog id="pwDlg" aria-labelledby="pwTitle">
+  <form id="pwForm" class="dlgbody" novalidate>
+    <h2 id="pwTitle">삭제 모드</h2>
+    <p class="note" id="pwNote">비밀번호를 입력하면 이 기기에서 모든 글과 댓글을 지울 수 있어요.</p>
+    <label class="fld" id="pwFld"><span>비밀번호</span><input type="password" id="pw" maxlength="40" autocomplete="off"></label>
+    <p class="err" id="pwErr" role="alert"></p>
+    <div class="row"><button type="button" data-close>닫기</button><button type="submit" class="main" id="pwBtn">켜기</button></div>
+  </form>
+</dialog>
+
+<script src="firebase-config.js"></script>
+<script type="module">
+// ▼ 반 코드와 삭제 비밀번호 (1회성 활동용으로 앱에 고정)
+const CLASS_CODE = '1221';
+const DELETE_PW = '1004#';
+
+const CFG = window.firebaseConfig;
+const FB = 'https://www.gstatic.com/firebasejs/11.10.0/';
+const F = {};
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
-const fmtDate = s => { const [y,m,d] = s.split('-').map(Number); return `${y}년 ${m}월 ${d}일`; };
+const fmtDate = s => { const [y,m,d] = String(s).split('-').map(Number); return `${y}년 ${m}월 ${d}일`; };
+const day = t => new Date(t).toLocaleDateString('ko-KR', { month: 'long', day: 'numeric' });
+const ls = { get(k, d = '') { try { return localStorage.getItem(k) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} }, del(k) { try { localStorage.removeItem(k); } catch {} } };
+// 입장과 삭제 모드는 창(탭)을 닫으면 잊어요: 새로 들어올 때마다 반 코드를 다시 물어요.
+const ss = { get(k) { try { return sessionStorage.getItem(k) || ''; } catch { return ''; } }, set(k, v) { try { sessionStorage.setItem(k, v); } catch {} }, del(k) { try { sessionStorage.removeItem(k); } catch {} } };
+ls.del('joined'); ls.del('unlocked'); // 예전 버전이 기기에 남긴 기록 지우기
+const NOT_READY = '아직 서버에 연결되지 않아서 올릴 수 없어요. 화면 위쪽의 빨간 안내를 확인해 주세요.';
+const PICK_EMPTY = `<p class="date">아직 오늘의 구절을 뽑지 않았어요</p><p class="verse">오늘은 어떤 구절일까요?</p><p class="who">왼쪽 버튼을 눌러 뽑아 보세요.</p>`;
 
-let db = null, poems = [], filter = 'all', loaded = false, todayDoc = null;
-let mine = [];
-try { mine = JSON.parse(localStorage.getItem('myPoems') || '[]'); } catch {}
-const saveMine = () => { try { localStorage.setItem('myPoems', JSON.stringify(mine)); } catch {} };
+let db = null, auth = null, uid = null, member = false, unlocked = false;
+let examples = [], lines = [], comments = [], todayDoc = null, todayPoem = null, exLoaded = false, lLoaded = false;
+let filter = 'all', unsubs = [];
+const openCm = new Set();
+const canDel = item => unlocked || (!!uid && item.uid === uid);
 
-/* ---------- 화면 전환 ---------- */
+/* ---------- 페이지 ---------- */
+const PAGES = { '#examples': ['exView', 'navEx', '마음에 드는 시를 읽고, 나를 닮은 구절을 찾아보세요.'],
+  '#lines': ['linesView', 'navLines', '고른 시나 내가 쓴 시에서 나를 닮은 한 구절을 올리고, 친구들의 구절에 공감과 댓글을 남겨요.'],
+  '#today': ['today', 'navToday', '시 탭의 시와 게시판의 구절 가운데 오늘 함께 읽을 시와 구절을 뽑아요.'] };
 function route() {
-  const t = location.hash === '#today-poem';
-  $('boardView').hidden = t; $('today').hidden = !t;
-  $('navBoard').toggleAttribute('aria-current', !t); $('navToday').toggleAttribute('aria-current', t);
-  if (!t) $('navBoard').setAttribute('aria-current','page'); else $('navToday').setAttribute('aria-current','page');
-  $('subline').textContent = t ? '게시판에 올라온 시 가운데 오늘 함께 읽을 시를 뽑아요.' : '나를 잘 표현하는 시를 고르거나, 나를 담은 시를 직접 써서 올려 보세요.';
+  const key = PAGES[location.hash] ? location.hash : '#lines';
+  $('gate').hidden = member; $('nav').hidden = $('tools').hidden = !member;
+  for (const [k, [sec, nav]] of Object.entries(PAGES)) {
+    $(sec).hidden = !member || k !== key;
+    k === key ? $(nav).setAttribute('aria-current', 'page') : $(nav).removeAttribute('aria-current');
+  }
+  $('subline').textContent = member ? PAGES[key][2] : '반 코드를 입력하면 우리 반 시 게시판으로 들어가요.';
+  $('delBadge').hidden = !unlocked;
+  $('delMode').textContent = unlocked ? '삭제 모드 끄기' : '삭제 모드';
 }
-addEventListener('hashchange', route); route();
+addEventListener('hashchange', route);
 
-/* ---------- 카드 ---------- */
-function cardHTML(p, big) {
-  const isOwn = p.kind === 'own';
-  const who = isOwn ? esc(p.nick) : (p.scope === 'part' ? `${esc(p.poet)} · 「${esc(p.title)}」 중에서` : esc(p.poet));
-  return `${isOwn ? '<span class="tag">학생 작품</span>' : ''}
-    <h3>${esc(p.title)}</h3>
-    <p class="who">${who}</p>
-    <p class="poem">${esc(p.body)}</p>`;
+/* ---------- 시 ---------- */
+function renderExamples() {
+  $('nEx').textContent = examples.length;
+  const el = $('exList');
+  if (!exLoaded) return el.innerHTML = '<p class="empty">시를 불러오는 중…</p>';
+  if (!examples.length) return el.innerHTML = '<p class="empty">아직 올라온 시가 없어요. "+ 시 올리기"로 올려 주세요.</p>';
+  el.innerHTML = examples.map(e => `<article class="card" data-id="${esc(e.id)}">
+    <h3>${esc(e.title)}</h3><p class="who">${esc(e.poet)}</p><p class="poem">${esc(e.body)}</p>
+    <div class="foot"><span>${day(e.at)}</span><div class="acts">
+      <button type="button" class="main" data-act="use">이 시에서 구절 고르기</button>
+      ${canDel(e) ? '<button type="button" class="danger" data-act="del">삭제</button>' : ''}
+    </div></div></article>`).join('');
 }
-function render() {
-  const list = poems.filter(p => filter === 'all' || p.kind === filter);
-  $('board').innerHTML = !loaded ? '<p class="empty">시를 불러오는 중…</p>'
-    : !list.length ? `<p class="empty">${poems.length ? '이 보기에 해당하는 시가 아직 없어요.' : '아직 올라온 시가 없어요. 첫 번째 시를 올려 보세요!'}</p>`
-    : list.map(p => `<article class="card">${cardHTML(p)}
-        <div class="foot"><span>${new Date(p.at).toLocaleDateString('ko-KR',{month:'long',day:'numeric'})}</span>
-        ${mine.includes(p.id) ? `<button type="button" data-del="${esc(p.id)}">삭제</button>` : ''}</div></article>`).join('');
-  $('nPick').textContent = poems.filter(p => p.kind === 'pick').length;
-  $('nOwn').textContent = poems.filter(p => p.kind === 'own').length;
+$('openEx').addEventListener('click', () => { $('exErr').textContent = ''; $('exDlg').showModal(); $('eTitle').focus(); });
+$('exForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const d = { title: $('eTitle').value.trim(), poet: $('ePoet').value.trim(), body: $('eBody').value.replace(/\s+$/, ''), at: Date.now(), uid };
+  const miss = !d.title ? '시 제목' : !d.poet ? '시인 이름' : !d.body.trim() ? '시' : '';
+  if (miss) { $('exErr').textContent = `${miss}을(를) 입력해 주세요.`; return; }
+  if (!uid) { $('exErr').textContent = NOT_READY; return; }
+  const btn = e.target.querySelector('[type=submit]'); btn.disabled = true;
+  try { await F.addDoc(F.collection(db, 'examples'), d); e.target.reset(); $('exDlg').close(); }
+  catch (err) { console.error(err); $('exErr').textContent = '올리지 못했어요. 잠시 후 다시 시도해 주세요.'; }
+  btn.disabled = false;
+});
+$('exList').addEventListener('click', async e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const ex = examples.find(x => x.id === b.closest('.card').dataset.id); if (!ex) return;
+  if (b.dataset.act === 'use') { location.hash = '#lines'; openLineForm({ kind: 'pick', title: ex.title, poet: ex.poet }); }
+  else if (b.dataset.act === 'del') {
+    if (!confirmTwice(b)) return;
+    b.disabled = true;
+    try { await F.deleteDoc(F.doc(db, 'examples', ex.id)); } catch (err) { console.error(err); b.disabled = false; b.textContent = '삭제 실패'; }
+  }
+});
+
+/* ---------- 구절 ---------- */
+function verseHTML(p) {
+  return `${p.kind === 'own' ? '<span class="tag">학생 작품</span>' : ''}
+    <p class="verse">${esc(p.line)}</p>
+    <p class="who">${esc(p.poet)}, 「${esc(p.title)}」</p>
+    ${p.reason ? `<div class="why"><span>이 구절을 고른 이유</span><p>${esc(p.reason)}</p></div>` : ''}`;
+}
+const visible = () => lines.filter(p => filter === 'all' || p.kind === filter);
+function lineCard(p) {
+  const cs = comments.filter(c => c.lineId === p.id);
+  const likes = (p.likedBy || []).length, liked = !!uid && (p.likedBy || []).includes(uid);
+  return `<article class="card" data-id="${esc(p.id)}">${verseHTML(p)}
+  <div class="foot"><span>${day(p.at)}</span><div class="acts">
+    <button type="button" class="like" data-act="like" aria-pressed="${liked}" aria-label="공감 ${likes}개">♥ 공감 ${likes}</button>
+    <button type="button" data-act="cm" aria-expanded="${openCm.has(p.id)}">댓글 ${cs.length}</button>
+    ${canDel(p) ? '<button type="button" class="danger" data-act="del">삭제</button>' : ''}
+  </div></div>
+  <div class="cmts"${openCm.has(p.id) ? '' : ' hidden'}>
+    <ul>${cs.length ? cs.map(c => `<li><span class="t"><b>${esc(c.nick)}</b>${esc(c.text)}</span>${canDel(c) ? `<button type="button" class="danger" data-act="cdel" data-cid="${esc(c.id)}">삭제</button>` : ''}</li>`).join('') : '<li class="none">첫 댓글을 남겨 보세요.</li>'}</ul>
+    <form class="cform" data-id="${esc(p.id)}" novalidate>
+      <input type="text" name="nick" maxlength="20" placeholder="닉네임(선택)" value="${esc(ls.get('commentNick'))}" aria-label="댓글 닉네임">
+      <input type="text" name="text" maxlength="300" placeholder="따뜻한 한마디를 남겨요" aria-label="댓글 내용">
+      <button type="submit" class="main">등록</button>
+    </form>
+  </div></article>`;
+}
+function renderLines() {
+  $('nPick').textContent = lines.filter(p => p.kind === 'pick').length;
+  $('nOwn').textContent = lines.filter(p => p.kind === 'own').length;
+  const el = $('lineList');
+  if (!lLoaded) return el.innerHTML = '<p class="empty">구절을 불러오는 중…</p>';
+  const list = visible();
+  if (!list.length) return el.innerHTML = `<p class="empty">${lines.length ? '이 보기에 해당하는 구절이 아직 없어요.' : '아직 올라온 구절이 없어요. 첫 번째 구절을 올려 보세요!'}</p>`;
+  // 입력 중이던 댓글과 커서를 지켜요
+  const drafts = {}; let focus = null;
+  el.querySelectorAll('.cform').forEach(f => drafts[f.dataset.id] = { nick: f.elements.nick.value, text: f.elements.text.value });
+  const a = document.activeElement, af = a?.closest?.('.cform');
+  if (af) focus = { id: af.dataset.id, name: a.name, pos: a.selectionStart };
+  el.innerHTML = list.map(lineCard).join('');
+  el.querySelectorAll('.cform').forEach(f => {
+    const d = drafts[f.dataset.id]; if (d) { f.elements.nick.value = d.nick; f.elements.text.value = d.text; }
+    if (focus && focus.id === f.dataset.id) { const x = f.elements[focus.name]; x?.focus(); try { x?.setSelectionRange(focus.pos, focus.pos); } catch {} }
+  });
 }
 document.querySelector('.filters').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   filter = b.dataset.f;
   document.querySelectorAll('.filters button').forEach(x => x.setAttribute('aria-pressed', x === b));
-  render();
+  renderLines();
 });
-$('board').addEventListener('click', async e => {
-  const b = e.target.closest('[data-del]'); if (!b || !db) return;
-  if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = '정말 삭제?'; return; }
-  b.disabled = true;
-  try { await db.doc('poems/' + b.dataset.del).delete(); mine = mine.filter(x => x !== b.dataset.del); saveMine(); }
-  catch { b.disabled = false; b.textContent = '삭제 실패'; }
-});
-
-/* ---------- 올리기 폼 ---------- */
-const dlg = $('dlg');
-function syncForm() {
-  const own = $('kOwn').checked;
-  $('pickFields').hidden = own; $('nickFld').hidden = !own;
-  $('bodyLbl').textContent = own ? '내가 쓴 시' : ($('sPart').checked ? '마음에 드는 구절' : '시 (전문)');
-  $('err').textContent = '';
+function confirmTwice(b) {
+  if (b.dataset.sure === '1') return true;
+  b.dataset.sure = '1'; b.textContent = '정말 삭제?';
+  setTimeout(() => { if (b.isConnected && !b.disabled) { b.dataset.sure = ''; b.textContent = '삭제'; } }, 4000);
+  return false;
 }
-$('form').addEventListener('change', syncForm);
-$('openForm').addEventListener('click', () => { syncForm(); dlg.showModal(); $('title').focus(); });
-$('cancel').addEventListener('click', () => dlg.close());
-$('form').addEventListener('submit', async e => {
+$('lineList').addEventListener('click', async e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const card = b.closest('.card'), id = card.dataset.id, p = lines.find(x => x.id === id); if (!p) return;
+  const act = b.dataset.act;
+  if (act === 'cm') {
+    const box = card.querySelector('.cmts'), on = box.hidden;
+    box.hidden = !on; b.setAttribute('aria-expanded', on);
+    on ? openCm.add(id) : openCm.delete(id);
+    if (on) card.querySelector('.cform input[name=text]').focus();
+  } else if (act === 'like') {
+    const liked = (p.likedBy || []).includes(uid);
+    b.disabled = true;
+    try { await F.updateDoc(F.doc(db, 'lines', id), { likedBy: liked ? F.arrayRemove(uid) : F.arrayUnion(uid) }); }
+    catch (err) { console.error(err); b.disabled = false; }
+  } else if (act === 'del') {
+    if (!confirmTwice(b)) return;
+    b.disabled = true;
+    try {
+      if (unlocked) {
+        const batch = F.writeBatch(db);
+        comments.filter(c => c.lineId === id).forEach(c => batch.delete(F.doc(db, 'comments', c.id)));
+        batch.delete(F.doc(db, 'lines', id));
+        await batch.commit();
+      } else await F.deleteDoc(F.doc(db, 'lines', id));
+    } catch (err) { console.error(err); b.disabled = false; b.textContent = '삭제 실패'; }
+  } else if (act === 'cdel') {
+    if (!confirmTwice(b)) return;
+    b.disabled = true;
+    try { await F.deleteDoc(F.doc(db, 'comments', b.dataset.cid)); } catch (err) { console.error(err); b.disabled = false; b.textContent = '삭제 실패'; }
+  }
+});
+$('lineList').addEventListener('submit', async e => {
+  const f = e.target.closest('.cform'); if (!f) return;
   e.preventDefault();
-  const own = $('kOwn').checked;
-  const p = { kind: own ? 'own' : 'pick', title: $('title').value.trim(), body: $('body').value.replace(/\s+$/,''), at: Date.now() };
-  if (own) p.nick = $('nick').value.trim(); else { p.poet = $('poet').value.trim(); p.scope = $('sPart').checked ? 'part' : 'full'; }
-  const miss = !p.title ? '시의 제목' : own ? (!p.nick ? '닉네임' : '') : (!p.poet ? '시인 이름' : '');
-  if (miss || !p.body.trim()) { $('err').textContent = `${miss || '시'}을(를) 입력해 주세요.`; return; }
-  if (!db) { $('err').textContent = '지금은 저장할 수 없어요. Claude에 로그인되어 있는지 확인해 주세요.'; return; }
-  $('submit').disabled = true;
+  const text = f.elements.text.value.trim(), nick = f.elements.nick.value.trim() || '익명';
+  if (!text) { f.elements.text.focus(); return; }
+  const btn = f.querySelector('button'); btn.disabled = true;
   try {
-    const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-    await db.doc('poems/' + id).set(p);
-    mine.push(id); saveMine();
-    $('form').reset(); syncForm(); dlg.close();
-  } catch { $('err').textContent = '올리지 못했어요. 이 페이지에 쓰기 권한이 있는지 선생님께 확인해 주세요.'; }
-  $('submit').disabled = false;
+    await F.addDoc(F.collection(db, 'comments'), { lineId: f.dataset.id, text, nick, uid, at: Date.now() });
+    ls.set('commentNick', f.elements.nick.value.trim());
+    f.elements.text.value = '';
+  } catch (err) { console.error(err); btn.textContent = '실패'; setTimeout(() => btn.textContent = '등록', 2000); }
+  btn.disabled = false;
 });
 
-/* ---------- 오늘의 시 ---------- */
+/* 구절 올리기 창 */
+function syncLineForm() {
+  const own = $('kOwn').checked;
+  $('poetLbl').textContent = own ? '시인 이름 (나의 이름이나 닉네임)' : '시인 이름';
+  $('lErr').textContent = '';
+}
+function openLineForm(pre) {
+  if (pre) {
+    $('lForm').reset();
+    (pre.kind === 'own' ? $('kOwn') : $('kPick')).checked = true;
+    $('lTitle').value = pre.title || ''; $('lPoet').value = pre.poet || '';
+  }
+  syncLineForm(); $('lDlg').showModal();
+  (pre?.title ? $('lLine') : $('lTitle')).focus();
+}
+$('lForm').addEventListener('change', syncLineForm);
+$('openLine').addEventListener('click', () => openLineForm());
+$('lForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const d = { kind: $('kOwn').checked ? 'own' : 'pick', title: $('lTitle').value.trim(), poet: $('lPoet').value.trim(),
+    line: $('lLine').value.trim(), at: Date.now(), uid, likedBy: [] };
+  const reason = $('lReason').value.trim(); if (reason) d.reason = reason;
+  const miss = !d.title ? '시 제목' : !d.poet ? '시인 이름' : !d.line ? '한 구절' : '';
+  if (miss) { $('lErr').textContent = `${miss}을(를) 입력해 주세요.`; return; }
+  if (!uid) { $('lErr').textContent = NOT_READY; return; }
+  $('lSubmit').disabled = true;
+  try { await F.addDoc(F.collection(db, 'lines'), d); $('lForm').reset(); syncLineForm(); $('lDlg').close(); }
+  catch (err) { console.error(err); $('lErr').textContent = '올리지 못했어요. 잠시 후 다시 시도해 주세요.'; }
+  $('lSubmit').disabled = false;
+});
+document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => b.closest('dialog').close()));
+
+/* ---------- 오늘의 구절 ---------- */
 function showToday(anim) {
   const el = $('pick');
-  if (!todayDoc || !todayDoc.poem) return;
-  const p = todayDoc.poem;
-  el.innerHTML = `<p class="date">${fmtDate(todayDoc.date)} 오늘의 시</p>${cardHTML(p)}`;
+  $('todayBig').disabled = !todayDoc?.line;
+  if (!todayDoc?.line) { el.innerHTML = PICK_EMPTY; return; }
+  el.innerHTML = `<p class="date">${esc(fmtDate(todayDoc.date))} 오늘의 구절</p>${verseHTML(todayDoc.line)}`;
   if (anim) { el.classList.remove('spin'); void el.offsetWidth; el.classList.add('spin'); }
 }
 $('draw').addEventListener('click', async () => {
-  const pool = poems.filter(p => $('incStu').checked || p.kind !== 'own');
-  if (!pool.length) { $('drawNote').textContent = $('incStu').checked ? '아직 올라온 시가 없어요.' : '고른 시가 아직 없어요. 학생 작품을 포함해 보세요.'; return; }
-  let choice = pool[Math.floor(Math.random() * pool.length)];
-  if (pool.length > 1 && todayDoc?.poem?.id === choice.id) choice = pool.find(p => p.id !== choice.id);
-  const { id, ...rest } = choice;
-  todayDoc = { date: today(), includeStudent: $('incStu').checked, poem: { id, ...rest }, at: Date.now() };
+  if (!uid) { $('drawNote').textContent = NOT_READY; return; }
+  const pool = lines.filter(p => $('incStu').checked || p.kind !== 'own');
+  if (!pool.length) { $('drawNote').textContent = $('incStu').checked ? '아직 올라온 구절이 없어요.' : '고른 시의 구절이 아직 없어요. 학생 작품을 포함해 보세요.'; return; }
+  let c = pool[Math.floor(Math.random() * pool.length)];
+  if (pool.length > 1 && todayDoc?.line?.id === c.id) c = pool.find(p => p.id !== c.id);
+  const line = { id: c.id, kind: c.kind, title: c.title, poet: c.poet, line: c.line };
+  if (c.reason) line.reason = c.reason;
+  todayDoc = { date: today(), includeStudent: $('incStu').checked, line, at: Date.now() };
   showToday(true);
-  $('drawNote').textContent = '뽑은 시는 저장되어 모두에게 똑같이 보여요. 다시 누르면 새로 뽑아요.';
-  if (db) { try { await db.doc('meta/today').set(todayDoc); } catch { $('drawNote').textContent = '뽑기 결과를 저장하지 못했어요(이 화면에서만 보여요).'; } }
+  $('drawNote').textContent = '누구나 뽑을 수 있어요. 뽑은 구절은 모두에게 똑같이 보이고, 다시 누르면 새로 뽑아요.';
+  try { await F.setDoc(F.doc(db, 'meta', 'today'), todayDoc); }
+  catch (err) { console.error(err); $('drawNote').textContent = '뽑기 결과를 저장하지 못했어요(이 화면에서만 보여요).'; }
+});
+/* ---------- 오늘의 시 ---------- */
+const POEM_EMPTY = `<p class="date">아직 오늘의 시를 뽑지 않았어요</p><h3>오늘은 어떤 시일까요?</h3><p class="who">왼쪽 버튼을 눌러 뽑아 보세요.</p>`;
+const poemHTML = p => `<h3>${esc(p.title)}</h3><p class="who">${esc(p.poet)}</p><p class="poem">${esc(p.body)}</p>`;
+function showTodayPoem(anim) {
+  const el = $('pickPoem');
+  $('poemBig').disabled = !todayPoem?.poem;
+  if (!todayPoem?.poem) { el.innerHTML = POEM_EMPTY; return; }
+  el.innerHTML = `<p class="date">${esc(fmtDate(todayPoem.date))} 오늘의 시</p>${poemHTML(todayPoem.poem)}`;
+  if (anim) { el.classList.remove('spin'); void el.offsetWidth; el.classList.add('spin'); }
+}
+$('drawPoem').addEventListener('click', async () => {
+  if (!uid) { $('poemNote').textContent = NOT_READY; return; }
+  if (!examples.length) { $('poemNote').textContent = '시 탭에 아직 올라온 시가 없어요.'; return; }
+  let c = examples[Math.floor(Math.random() * examples.length)];
+  if (examples.length > 1 && todayPoem?.poem?.id === c.id) c = examples.find(p => p.id !== c.id);
+  todayPoem = { date: today(), poem: { id: c.id, title: c.title, poet: c.poet, body: c.body }, at: Date.now() };
+  showTodayPoem(true);
+  $('poemNote').textContent = '뽑은 시는 모두에게 똑같이 보이고, 다시 누르면 새로 뽑아요.';
+  try { await F.setDoc(F.doc(db, 'meta', 'todayPoem'), todayPoem); }
+  catch (err) { console.error(err); $('poemNote').textContent = '뽑기 결과를 저장하지 못했어요(이 화면에서만 보여요).'; }
 });
 
-/* ---------- 데이터 연결 ---------- */
-const timer = setTimeout(() => { if (!loaded) { loaded = true; render(); $('board').innerHTML = '<p class="empty">게시판을 불러오지 못했어요. Claude에 로그인한 뒤 새로고침해 보세요.</p>'; } }, 10000);
-(async () => {
-  try { db = await window.claude?.use?.('db'); } catch { db = null; }
-  if (!db) { clearTimeout(timer); loaded = true; render(); $('board').innerHTML = '<p class="empty">게시판을 불러오지 못했어요. Claude에 로그인한 뒤 새로고침해 보세요.</p>'; return; }
-  db.collection('poems').orderBy('at', 'desc').onSnapshot(snap => {
-    clearTimeout(timer); loaded = true;
-    poems = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-    render();
-  }, () => { clearTimeout(timer); loaded = true; render(); });
-  db.doc('meta/today').onSnapshot(s => {
-    if (!s.exists) return;
-    const d = s.data();
-    const changed = !todayDoc || todayDoc.at !== d.at;
+/* ---------- 전체 화면 ---------- */
+function openShow(html) {
+  $('showIn').innerHTML = html;
+  $('show').hidden = false; document.body.style.overflow = 'hidden'; $('closeShow').focus();
+  try { $('show').requestFullscreen?.().catch(() => {}); } catch {}
+}
+function closeShow() {
+  if ($('show').hidden) return;
+  $('show').hidden = true; document.body.style.overflow = '';
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+}
+$('todayBig').addEventListener('click', () => {
+  if (todayDoc?.line) openShow(`<p class="date">${esc(fmtDate(todayDoc.date))} 오늘의 구절</p>${verseHTML(todayDoc.line)}`);
+});
+$('poemBig').addEventListener('click', () => {
+  if (todayPoem?.poem) openShow(`<p class="date">${esc(fmtDate(todayPoem.date))} 오늘의 시</p>${poemHTML(todayPoem.poem)}`);
+});
+$('closeShow').addEventListener('click', closeShow);
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) closeShow(); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && !$('show').hidden) closeShow(); });
+
+/* ---------- 삭제 모드 ---------- */
+function syncPw() {
+  $('pwFld').hidden = unlocked;
+  $('pwNote').textContent = unlocked ? '지금 이 기기는 삭제 모드예요. 모든 글과 댓글에 삭제 버튼이 보여요.' : '비밀번호를 입력하면 이 기기에서 모든 글과 댓글을 지울 수 있어요.';
+  $('pwBtn').textContent = unlocked ? '삭제 모드 끄기' : '켜기';
+  $('pwErr').textContent = '';
+}
+$('delMode').addEventListener('click', () => { syncPw(); $('pw').value = ''; $('pwDlg').showModal(); if (!unlocked) $('pw').focus(); });
+$('pwForm').addEventListener('submit', e => {
+  e.preventDefault();
+  if (unlocked) { unlocked = false; ss.del('unlocked'); }
+  else {
+    const pw = $('pw').value;
+    if (!pw) { $('pwErr').textContent = '비밀번호를 입력해 주세요.'; return; }
+    if (pw !== DELETE_PW) { $('pwErr').textContent = '비밀번호가 맞지 않아요.'; $('pw').select(); return; }
+    unlocked = true; ss.set('unlocked', '1');
+  }
+  $('pw').value = ''; $('pwDlg').close();
+  route(); renderExamples(); renderLines();
+});
+
+/* ---------- 입장 ---------- */
+function subscribe() {
+  unsubs.forEach(u => u()); unsubs = [];
+  unsubs.push(F.onSnapshot(F.query(F.collection(db, 'examples'), F.orderBy('at', 'desc')), s => {
+    exLoaded = true; examples = s.docs.map(d => ({ id: d.id, ...d.data() })); renderExamples();
+  }, err => { console.error(err); $('exList').innerHTML = '<p class="empty">시를 불러오지 못했어요. 새로고침해 보세요.</p>'; }));
+  unsubs.push(F.onSnapshot(F.doc(db, 'meta', 'todayPoem'), s => {
+    if (!s.exists()) { todayPoem = null; showTodayPoem(false); return; }
+    const d = s.data(), changed = !todayPoem || todayPoem.at !== d.at;
+    todayPoem = d; if (changed) showTodayPoem(false);
+  }, err => console.error(err)));
+  unsubs.push(F.onSnapshot(F.query(F.collection(db, 'lines'), F.orderBy('at', 'desc')), s => {
+    lLoaded = true; lines = s.docs.map(d => ({ id: d.id, ...d.data() })); renderLines();
+  }, err => { console.error(err); $('lineList').innerHTML = '<p class="empty">구절을 불러오지 못했어요. 새로고침해 보세요.</p>'; }));
+  unsubs.push(F.onSnapshot(F.query(F.collection(db, 'comments'), F.orderBy('at', 'asc')), s => {
+    comments = s.docs.map(d => ({ id: d.id, ...d.data() })); renderLines();
+  }, err => console.error(err)));
+  unsubs.push(F.onSnapshot(F.doc(db, 'meta', 'today'), s => {
+    if (!s.exists()) { todayDoc = null; showToday(false); return; }
+    const d = s.data(), changed = !todayDoc || todayDoc.at !== d.at;
     todayDoc = d; $('incStu').checked = d.includeStudent !== false;
     if (changed) showToday(false);
-  }, () => {});
-})();
-render();
+  }, err => console.error(err)));
+}
+$('gateForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const code = $('code').value.trim();
+  if (!code) { $('gateErr').textContent = '반 코드를 입력해 주세요.'; return; }
+  if (code !== CLASS_CODE) { $('gateErr').textContent = '반 코드가 맞지 않아요. 다시 확인해 주세요.'; $('code').select(); return; }
+  $('gateErr').textContent = '';
+  member = true; ss.set('joined', '1');
+  start(); route();
+});
+
+/* ---------- Firebase 연결 ---------- */
+// 입장은 반 코드만 맞으면 바로 되고, 서버 연결은 따로 진행해요.
+function setStatus(msg) { $('status').textContent = msg; $('status').hidden = !msg; }
+function start() { if (member && db && uid && !unsubs.length) subscribe(); }
+member = ss.get('joined') === '1';
+unlocked = member && ss.get('unlocked') === '1';
+route(); showToday(false); showTodayPoem(false);
+if (location.protocol === 'file:') {
+  setStatus('파일을 직접 열면 저장이 되지 않아요. 배포한 주소(https://프로젝트ID.web.app)로 열어 주세요.');
+} else if (!CFG?.apiKey || String(CFG.apiKey).startsWith('여기에')) {
+  setStatus('아직 서버에 연결되지 않았어요: firebase-config.js 파일에 Firebase 설정값을 넣어 주세요.');
+} else {
+  setStatus('서버에 연결하는 중…');
+  try {
+    Object.assign(F, await import(FB + 'firebase-app.js'), await import(FB + 'firebase-auth.js'), await import(FB + 'firebase-firestore.js'));
+    const app = F.initializeApp(CFG);
+    db = F.getFirestore(app); auth = F.getAuth(app);
+    F.onAuthStateChanged(auth, u => {
+      if (!u) {
+        F.signInAnonymously(auth).catch(err => { console.error(err); setStatus(`서버에 접속하지 못했어요: Firebase 콘솔 > Authentication > 로그인 방법에서 "익명"이 켜져 있는지 확인해 주세요. (${err.code || err.message})`); });
+        return;
+      }
+      uid = u.uid; setStatus('');
+      start(); route();
+    });
+  } catch (err) {
+    console.error(err);
+    setStatus('Firebase에 연결하지 못했어요: 인터넷 연결과 firebase-config.js 값을 확인해 주세요.');
+  }
 }
 </script>
-<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
 </html>
