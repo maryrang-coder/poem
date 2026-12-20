@@ -34,6 +34,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:18px 0}
 .bar p{margin:0;color:var(--mute);flex:1 1 280px}
 .filters{display:flex;flex-wrap:wrap;gap:6px}
+.search{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:0 0 18px}
+.search input{flex:1 1 260px;max-width:560px;min-height:48px;font-size:16px;font-family:inherit;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.search input:focus-visible{outline:3px solid var(--stu);outline-offset:2px}
+mark{background:var(--acc);color:var(--accInk);border-radius:3px;padding:0 1px}
 .filters button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .grid{columns:320px;column-gap:16px;padding-bottom:48px}
 .card{break-inside:avoid;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 20px 14px;margin:0 0 16px;box-shadow:0 2px 0 var(--line)}
@@ -155,6 +159,11 @@ textarea#lLine{font-family:"Gowun Batang",serif;font-size:18px}
       <p>마음에 드는 시를 읽고, 나를 닮은 구절을 찾아보세요. "이 시에서 구절 고르기"를 누르면 제목과 시인이 채워진 채로 올리기 창이 열려요.</p>
       <button type="button" class="main" id="openEx">+ 시 올리기</button>
     </div>
+    <div class="search">
+      <input type="search" id="exQ" placeholder="제목, 시인, 시 속 낱말로 찾기" aria-label="시 검색" autocomplete="off">
+      <button type="button" id="exClear" hidden>지우기</button>
+      <span class="note" id="exCount" aria-live="polite"></span>
+    </div>
     <div class="grid" id="exList"><p class="empty">시를 불러오는 중…</p></div>
   </section>
 
@@ -175,23 +184,20 @@ textarea#lLine{font-family:"Gowun Batang",serif;font-size:18px}
   <section id="today" hidden>
     <div class="stage">
       <div class="panel">
-        <h2>오늘의 시 뽑기</h2>
-        <div class="stats"><div><b id="nEx">0</b>시 탭의 시</div></div>
-        <button type="button" class="main" id="drawPoem">오늘의 시 뽑기</button>
-        <button type="button" id="poemBig" disabled>전체 화면으로 보기</button>
-        <p class="note" id="poemNote">시 탭에 올라온 시 가운데 한 편을 뽑아요.</p>
-      </div>
-      <article class="pick" id="pickPoem"></article>
-      <div class="panel">
-        <h2>오늘의 구절 뽑기</h2>
-        <div class="stats">
+        <h2>무엇을 뽑을까요?</h2>
+        <div class="seg" role="radiogroup" aria-label="뽑을 것">
+          <label><input type="radio" name="drawKind" id="mPoem" value="poem" checked> 오늘의 시</label>
+          <label><input type="radio" name="drawKind" id="mLine" value="line"> 오늘의 구절</label>
+        </div>
+        <div class="stats" id="statPoem"><div><b id="nEx">0</b>시 탭의 시</div></div>
+        <div class="stats" id="statLine" hidden>
           <div><b id="nPick">0</b>고른 시</div>
           <div><b id="nOwn">0</b>학생 작품</div>
         </div>
-        <label class="check"><input type="checkbox" id="incStu" checked> 학생 작품도 포함하기</label>
-        <button type="button" class="main" id="draw">오늘의 구절 뽑기</button>
-        <button type="button" id="todayBig" disabled>전체 화면으로 보기</button>
-        <p class="note" id="drawNote">누구나 뽑을 수 있어요. 뽑은 구절은 모두에게 똑같이 보이고, 다시 누르면 새로 뽑아요.</p>
+        <label class="check" id="incWrap" hidden><input type="checkbox" id="incStu" checked> 학생 작품도 포함하기</label>
+        <button type="button" class="main" id="draw">오늘의 시 뽑기</button>
+        <button type="button" id="drawBig" disabled>전체 화면으로 보기</button>
+        <p class="note" id="drawNote"></p>
       </div>
       <article class="pick" id="pick"></article>
     </div>
@@ -288,18 +294,34 @@ function route() {
 addEventListener('hashchange', route);
 
 /* ---------- 시 ---------- */
+/* 검색: 띄어쓰기와 대소문자를 무시하고 제목·시인·본문에서 찾아요 */
+const squash = s => String(s ?? '').replace(/\s+/g, '').toLowerCase();
+function hl(text, q) {
+  const s = String(text ?? ''); q = q.trim();
+  if (!q) return esc(s);
+  const low = s.toLowerCase(), ql = q.toLowerCase();
+  let out = '', i = 0, j;
+  while ((j = low.indexOf(ql, i)) !== -1) { out += esc(s.slice(i, j)) + '<mark>' + esc(s.slice(j, j + q.length)) + '</mark>'; i = j + q.length; }
+  return out + esc(s.slice(i));
+}
 function renderExamples() {
   $('nEx').textContent = examples.length;
-  const el = $('exList');
-  if (!exLoaded) return el.innerHTML = '<p class="empty">시를 불러오는 중…</p>';
-  if (!examples.length) return el.innerHTML = '<p class="empty">아직 올라온 시가 없어요. "+ 시 올리기"로 올려 주세요.</p>';
-  el.innerHTML = examples.map(e => `<article class="card" data-id="${esc(e.id)}">
-    <h3>${esc(e.title)}</h3><p class="who">${esc(e.poet)}</p><p class="poem">${esc(e.body)}</p>
+  const el = $('exList'), q = $('exQ').value, sq = squash(q);
+  $('exClear').hidden = !q;
+  if (!exLoaded) { $('exCount').textContent = ''; return el.innerHTML = '<p class="empty">시를 불러오는 중…</p>'; }
+  if (!examples.length) { $('exCount').textContent = ''; return el.innerHTML = '<p class="empty">아직 올라온 시가 없어요. "+ 시 올리기"로 올려 주세요.</p>'; }
+  const list = sq ? examples.filter(e => squash(e.title).includes(sq) || squash(e.poet).includes(sq) || squash(e.body).includes(sq)) : examples;
+  $('exCount').textContent = sq ? `${list.length}편 찾음 (전체 ${examples.length}편)` : `전체 ${examples.length}편`;
+  if (!list.length) return el.innerHTML = `<p class="empty">"${esc(q.trim())}"(이)가 들어간 시가 없어요. 다른 낱말로 찾아보세요.</p>`;
+  el.innerHTML = list.map(e => `<article class="card" data-id="${esc(e.id)}">
+    <h3>${hl(e.title, q)}</h3><p class="who">${hl(e.poet, q)}</p><p class="poem">${hl(e.body, q)}</p>
     <div class="foot"><span>${day(e.at)}</span><div class="acts">
       <button type="button" class="main" data-act="use">이 시에서 구절 고르기</button>
       ${canDel(e) ? '<button type="button" class="danger" data-act="del">삭제</button>' : ''}
     </div></div></article>`).join('');
 }
+$('exQ').addEventListener('input', renderExamples);
+$('exClear').addEventListener('click', () => { $('exQ').value = ''; renderExamples(); $('exQ').focus(); });
 $('openEx').addEventListener('click', () => { $('exErr').textContent = ''; $('exDlg').showModal(); $('eTitle').focus(); });
 $('exForm').addEventListener('submit', async e => {
   e.preventDefault();
@@ -456,16 +478,48 @@ $('lForm').addEventListener('submit', async e => {
 });
 document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => b.closest('dialog').close()));
 
-/* ---------- 오늘의 구절 ---------- */
-function showToday(anim) {
-  const el = $('pick');
-  $('todayBig').disabled = !todayDoc?.line;
-  if (!todayDoc?.line) { el.innerHTML = PICK_EMPTY; return; }
-  el.innerHTML = `<p class="date">${esc(fmtDate(todayDoc.date))} 오늘의 구절</p>${verseHTML(todayDoc.line)}`;
+/* ---------- 오늘의 시 / 오늘의 구절 (하나에서 골라 뽑기) ---------- */
+const POEM_EMPTY = `<p class="date">아직 오늘의 시를 뽑지 않았어요</p><h3>오늘은 어떤 시일까요?</h3><p class="who">버튼을 눌러 뽑아 보세요.</p>`;
+const poemHTML = p => `<h3>${esc(p.title)}</h3><p class="who">${esc(p.poet)}</p><p class="poem">${esc(p.body)}</p>`;
+const DRAW_NOTE = {
+  poem: '시 탭에 올라온 시 가운데 한 편을 뽑아요. 뽑은 시는 모두에게 똑같이 보이고, 다시 누르면 새로 뽑아요.',
+  line: '구절 게시판에서 한 구절을 뽑아요. 뽑은 구절은 모두에게 똑같이 보이고, 다시 누르면 새로 뽑아요.'
+};
+let drawMode = 'poem';
+function currentPick() {
+  if (drawMode === 'poem') return todayPoem?.poem ? { date: todayPoem.date, label: '오늘의 시', html: poemHTML(todayPoem.poem) } : null;
+  return todayDoc?.line ? { date: todayDoc.date, label: '오늘의 구절', html: verseHTML(todayDoc.line) } : null;
+}
+function renderPick(anim) {
+  const el = $('pick'), c = currentPick();
+  $('drawBig').disabled = !c;
+  if (!c) { el.innerHTML = drawMode === 'poem' ? POEM_EMPTY : PICK_EMPTY; return; }
+  el.innerHTML = `<p class="date">${esc(fmtDate(c.date))} ${c.label}</p>${c.html}`;
   if (anim) { el.classList.remove('spin'); void el.offsetWidth; el.classList.add('spin'); }
 }
-$('draw').addEventListener('click', async () => {
-  if (!uid) { $('drawNote').textContent = NOT_READY; return; }
+// 서버에서 결과가 바뀌면 지금 보고 있는 쪽만 다시 그려요
+function showToday(anim) { if (drawMode === 'line') renderPick(anim); }
+function showTodayPoem(anim) { if (drawMode === 'poem') renderPick(anim); }
+function setDrawMode(m) {
+  drawMode = m;
+  $('statPoem').hidden = m !== 'poem';
+  $('statLine').hidden = $('incWrap').hidden = m !== 'line';
+  $('draw').textContent = m === 'poem' ? '오늘의 시 뽑기' : '오늘의 구절 뽑기';
+  $('drawNote').textContent = DRAW_NOTE[m];
+  renderPick(false);
+}
+document.querySelectorAll('input[name=drawKind]').forEach(r => r.addEventListener('change', () => { if (r.checked) setDrawMode(r.value); }));
+
+async function drawPoem() {
+  if (!examples.length) { $('drawNote').textContent = '시 탭에 아직 올라온 시가 없어요.'; return; }
+  let c = examples[Math.floor(Math.random() * examples.length)];
+  if (examples.length > 1 && todayPoem?.poem?.id === c.id) c = examples.find(p => p.id !== c.id);
+  todayPoem = { date: today(), poem: { id: c.id, title: c.title, poet: c.poet, body: c.body }, at: Date.now() };
+  renderPick(true); $('drawNote').textContent = DRAW_NOTE.poem;
+  try { await F.setDoc(F.doc(db, 'meta', 'todayPoem'), todayPoem); }
+  catch (err) { console.error(err); $('drawNote').textContent = '뽑기 결과를 저장하지 못했어요(이 화면에서만 보여요).'; }
+}
+async function drawLine() {
   const pool = lines.filter(p => $('incStu').checked || p.kind !== 'own');
   if (!pool.length) { $('drawNote').textContent = $('incStu').checked ? '아직 올라온 구절이 없어요.' : '고른 시의 구절이 아직 없어요. 학생 작품을 포함해 보세요.'; return; }
   let c = pool[Math.floor(Math.random() * pool.length)];
@@ -473,31 +527,13 @@ $('draw').addEventListener('click', async () => {
   const line = { id: c.id, kind: c.kind, title: c.title, poet: c.poet, line: c.line };
   if (c.reason) line.reason = c.reason;
   todayDoc = { date: today(), includeStudent: $('incStu').checked, line, at: Date.now() };
-  showToday(true);
-  $('drawNote').textContent = '누구나 뽑을 수 있어요. 뽑은 구절은 모두에게 똑같이 보이고, 다시 누르면 새로 뽑아요.';
+  renderPick(true); $('drawNote').textContent = DRAW_NOTE.line;
   try { await F.setDoc(F.doc(db, 'meta', 'today'), todayDoc); }
   catch (err) { console.error(err); $('drawNote').textContent = '뽑기 결과를 저장하지 못했어요(이 화면에서만 보여요).'; }
-});
-/* ---------- 오늘의 시 ---------- */
-const POEM_EMPTY = `<p class="date">아직 오늘의 시를 뽑지 않았어요</p><h3>오늘은 어떤 시일까요?</h3><p class="who">왼쪽 버튼을 눌러 뽑아 보세요.</p>`;
-const poemHTML = p => `<h3>${esc(p.title)}</h3><p class="who">${esc(p.poet)}</p><p class="poem">${esc(p.body)}</p>`;
-function showTodayPoem(anim) {
-  const el = $('pickPoem');
-  $('poemBig').disabled = !todayPoem?.poem;
-  if (!todayPoem?.poem) { el.innerHTML = POEM_EMPTY; return; }
-  el.innerHTML = `<p class="date">${esc(fmtDate(todayPoem.date))} 오늘의 시</p>${poemHTML(todayPoem.poem)}`;
-  if (anim) { el.classList.remove('spin'); void el.offsetWidth; el.classList.add('spin'); }
 }
-$('drawPoem').addEventListener('click', async () => {
-  if (!uid) { $('poemNote').textContent = NOT_READY; return; }
-  if (!examples.length) { $('poemNote').textContent = '시 탭에 아직 올라온 시가 없어요.'; return; }
-  let c = examples[Math.floor(Math.random() * examples.length)];
-  if (examples.length > 1 && todayPoem?.poem?.id === c.id) c = examples.find(p => p.id !== c.id);
-  todayPoem = { date: today(), poem: { id: c.id, title: c.title, poet: c.poet, body: c.body }, at: Date.now() };
-  showTodayPoem(true);
-  $('poemNote').textContent = '뽑은 시는 모두에게 똑같이 보이고, 다시 누르면 새로 뽑아요.';
-  try { await F.setDoc(F.doc(db, 'meta', 'todayPoem'), todayPoem); }
-  catch (err) { console.error(err); $('poemNote').textContent = '뽑기 결과를 저장하지 못했어요(이 화면에서만 보여요).'; }
+$('draw').addEventListener('click', () => {
+  if (!uid) { $('drawNote').textContent = NOT_READY; return; }
+  drawMode === 'poem' ? drawPoem() : drawLine();
 });
 
 /* ---------- 전체 화면 ---------- */
@@ -511,11 +547,9 @@ function closeShow() {
   $('show').hidden = true; document.body.style.overflow = '';
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
 }
-$('todayBig').addEventListener('click', () => {
-  if (todayDoc?.line) openShow(`<p class="date">${esc(fmtDate(todayDoc.date))} 오늘의 구절</p>${verseHTML(todayDoc.line)}`);
-});
-$('poemBig').addEventListener('click', () => {
-  if (todayPoem?.poem) openShow(`<p class="date">${esc(fmtDate(todayPoem.date))} 오늘의 시</p>${poemHTML(todayPoem.poem)}`);
+$('drawBig').addEventListener('click', () => {
+  const c = currentPick();
+  if (c) openShow(`<p class="date">${esc(fmtDate(c.date))} ${c.label}</p>${c.html}`);
 });
 $('closeShow').addEventListener('click', closeShow);
 document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) closeShow(); });
@@ -583,7 +617,7 @@ function start() { if (member && db && uid && !unsubs.length) subscribe(); }
 // 열 때마다(새로고침 포함) 항상 반 코드를 묻고, 삭제 모드도 꺼진 상태로 시작해요.
 ss.del('joined'); ss.del('unlocked');
 member = false; unlocked = false;
-route(); showToday(false); showTodayPoem(false);
+route(); setDrawMode('poem');
 if (location.protocol === 'file:') {
   setStatus('파일을 직접 열면 저장이 되지 않아요. 배포한 주소(https://프로젝트ID.web.app)로 열어 주세요.');
 } else if (!CFG?.apiKey || String(CFG.apiKey).startsWith('여기에')) {
