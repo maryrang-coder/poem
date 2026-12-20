@@ -531,12 +531,12 @@ function syncPw() {
 $('delMode').addEventListener('click', () => { syncPw(); $('pw').value = ''; $('pwDlg').showModal(); if (!unlocked) $('pw').focus(); });
 $('pwForm').addEventListener('submit', e => {
   e.preventDefault();
-  if (unlocked) { unlocked = false; ss.del('unlocked'); }
+  if (unlocked) { unlocked = false; }
   else {
     const pw = $('pw').value;
     if (!pw) { $('pwErr').textContent = '비밀번호를 입력해 주세요.'; return; }
     if (pw !== DELETE_PW) { $('pwErr').textContent = '비밀번호가 맞지 않아요.'; $('pw').select(); return; }
-    unlocked = true; ss.set('unlocked', '1');
+    unlocked = true;
   }
   $('pw').value = ''; $('pwDlg').close();
   route(); renderExamples(); renderLines();
@@ -572,7 +572,7 @@ $('gateForm').addEventListener('submit', e => {
   if (!code) { $('gateErr').textContent = '반 코드를 입력해 주세요.'; return; }
   if (code !== CLASS_CODE) { $('gateErr').textContent = '반 코드가 맞지 않아요. 다시 확인해 주세요.'; $('code').select(); return; }
   $('gateErr').textContent = '';
-  member = true; ss.set('joined', '1');
+  member = true;
   start(); route();
 });
 
@@ -580,8 +580,9 @@ $('gateForm').addEventListener('submit', e => {
 // 입장은 반 코드만 맞으면 바로 되고, 서버 연결은 따로 진행해요.
 function setStatus(msg) { $('status').textContent = msg; $('status').hidden = !msg; }
 function start() { if (member && db && uid && !unsubs.length) subscribe(); }
-member = ss.get('joined') === '1';
-unlocked = member && ss.get('unlocked') === '1';
+// 열 때마다(새로고침 포함) 항상 반 코드를 묻고, 삭제 모드도 꺼진 상태로 시작해요.
+ss.del('joined'); ss.del('unlocked');
+member = false; unlocked = false;
 route(); showToday(false); showTodayPoem(false);
 if (location.protocol === 'file:') {
   setStatus('파일을 직접 열면 저장이 되지 않아요. 배포한 주소(https://프로젝트ID.web.app)로 열어 주세요.');
