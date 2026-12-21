@@ -622,8 +622,8 @@ document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click
 const POEM_EMPTY = `<p class="date">아직 오늘의 시를 뽑지 않았어요</p><h3>오늘은 어떤 시일까요?</h3><p class="who">버튼을 눌러 뽑아 보세요.</p>`;
 const poemHTML = p => `<h3>${esc(p.title)}</h3><p class="who">${esc(p.poet)}</p><p class="poem">${esc(p.body)}</p>`;
 const DRAW_NOTE = {
-  poem: '시 탭에 올라온 시 가운데 한 편을 뽑아요. 뽑은 시는 모두에게 똑같이 보이고, 다시 누르면 새로 뽑아요.',
-  line: '구절 게시판에서 한 구절을 뽑아요. 뽑은 구절은 모두에게 똑같이 보이고, 다시 누르면 새로 뽑아요.'
+  poem: '시 탭에 올라온 시 가운데 한 편을 뽑아요. 뽑은 시는 내 화면에만 보이고, 다시 누르면 새로 뽑아요.',
+  line: '구절 게시판에서 한 구절을 뽑아요. 뽑은 구절은 내 화면에만 보이고, 다시 누르면 새로 뽑아요.'
 };
 let drawMode = 'poem';
 function currentPick() {
@@ -631,7 +631,7 @@ function currentPick() {
   return todayDoc?.line ? { date: todayDoc.date, label: '오늘의 구절', html: verseHTML(todayDoc.line) } : null;
 }
 function renderPick(anim) {
-  if (shuffling && !anim) return; // 섞는 중에는 서버 갱신으로 덮어쓰지 않아요
+  if (shuffling && !anim) return;
   const el = $('pick'), c = currentPick();
   $('drawBig').disabled = !c;
   if (!c) { el.innerHTML = drawMode === 'poem' ? POEM_EMPTY : PICK_EMPTY; return; }
@@ -639,8 +639,10 @@ function renderPick(anim) {
   if (anim) { el.classList.remove('spin'); void el.offsetWidth; el.classList.add('spin'); }
 }
 // 서버에서 결과가 바뀌면 지금 보고 있는 쪽만 다시 그려요
-function showToday(anim) { if (drawMode === 'line') renderPick(anim); }
-function showTodayPoem(anim) { if (drawMode === 'poem') renderPick(anim); }
+// 뽑은 결과는 서버에 올리지 않고 이 탭에만 기억해요 (새로고침해도 남고, 탭을 닫으면 사라져요)
+const loadPick = k => { try { return JSON.parse(ss.get(k)) || null; } catch { return null; } };
+todayPoem = loadPick('myPoem'); todayDoc = loadPick('myLine');
+if (todayDoc) $('incStu').checked = todayDoc.includeStudent !== false;
 function setDrawMode(m) {
   drawMode = m;
   $('statPoem').hidden = m !== 'poem';
@@ -657,8 +659,7 @@ async function drawPoem() {
   if (examples.length > 1 && todayPoem?.poem?.id === c.id) c = examples.find(p => p.id !== c.id);
   todayPoem = { date: today(), poem: { id: c.id, title: c.title, poet: c.poet, body: c.body }, at: Date.now() };
   renderPick(true); $('drawNote').textContent = DRAW_NOTE.poem;
-  try { await F.setDoc(F.doc(db, 'meta', 'todayPoem'), todayPoem); }
-  catch (err) { console.error(err); $('drawNote').textContent = '뽑기 결과를 저장하지 못했어요(이 화면에서만 보여요).'; }
+  ss.set('myPoem', JSON.stringify(todayPoem));
 }
 async function drawLine() {
   const pool = lines.filter(p => $('incStu').checked || p.kind !== 'own');
@@ -669,8 +670,7 @@ async function drawLine() {
   if (c.reason) line.reason = c.reason;
   todayDoc = { date: today(), includeStudent: $('incStu').checked, line, at: Date.now() };
   renderPick(true); $('drawNote').textContent = DRAW_NOTE.line;
-  try { await F.setDoc(F.doc(db, 'meta', 'today'), todayDoc); }
-  catch (err) { console.error(err); $('drawNote').textContent = '뽑기 결과를 저장하지 못했어요(이 화면에서만 보여요).'; }
+  ss.set('myLine', JSON.stringify(todayDoc));
 }
 /* 뽑기 연출: 후보를 빠르게 넘기다가 멈춰요 (움직임 줄이기 설정이면 바로 결과) */
 let shuffling = false;
@@ -792,22 +792,11 @@ function subscribe() {
   unsubs.push(F.onSnapshot(F.query(F.collection(db, 'examples'), F.orderBy('at', 'desc')), s => {
     exLoaded = true; examples = s.docs.map(d => ({ id: d.id, ...d.data() })); renderExamples();
   }, err => { console.error(err); $('exList').innerHTML = '<p class="empty">시를 불러오지 못했어요. 새로고침해 보세요.</p>'; }));
-  unsubs.push(F.onSnapshot(F.doc(db, 'meta', 'todayPoem'), s => {
-    if (!s.exists()) { todayPoem = null; showTodayPoem(false); return; }
-    const d = s.data(), changed = !todayPoem || todayPoem.at !== d.at;
-    todayPoem = d; if (changed) showTodayPoem(false);
-  }, err => console.error(err)));
   unsubs.push(F.onSnapshot(F.query(F.collection(db, 'lines'), F.orderBy('at', 'desc')), s => {
     lLoaded = true; lines = s.docs.map(d => ({ id: d.id, ...d.data() })); renderLines();
   }, err => { console.error(err); $('lineList').innerHTML = '<p class="empty">구절을 불러오지 못했어요. 새로고침해 보세요.</p>'; }));
   unsubs.push(F.onSnapshot(F.query(F.collection(db, 'comments'), F.orderBy('at', 'asc')), s => {
     comments = s.docs.map(d => ({ id: d.id, ...d.data() })); renderLines();
-  }, err => console.error(err)));
-  unsubs.push(F.onSnapshot(F.doc(db, 'meta', 'today'), s => {
-    if (!s.exists()) { todayDoc = null; showToday(false); return; }
-    const d = s.data(), changed = !todayDoc || todayDoc.at !== d.at;
-    todayDoc = d; $('incStu').checked = d.includeStudent !== false;
-    if (changed) showToday(false);
   }, err => console.error(err)));
 }
 $('gateForm').addEventListener('submit', e => {
